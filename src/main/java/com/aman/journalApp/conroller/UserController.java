@@ -1,8 +1,10 @@
 package com.aman.journalApp.conroller;
 
+import com.aman.journalApp.api.response.WeatherResponse;
 import com.aman.journalApp.entity.User;
 import com.aman.journalApp.repository.UserRepository;
 import com.aman.journalApp.service.UserService;
+import com.aman.journalApp.service.WeatherService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,10 +24,13 @@ public class UserController {
     @Autowired
     private UserService userService;
 
-    @GetMapping
-    public List<User> getAllUsers(){
-        return userService.getAll();
-    }
+    @Autowired
+    private WeatherService weatherService;
+
+//    @GetMapping
+//    public List<User> getAllUsers(){
+//        return userService.getAll();
+//    }
 
     @PutMapping
     public ResponseEntity<?> updateUser(@RequestBody User user){
@@ -48,4 +53,14 @@ public class UserController {
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 
+    @GetMapping
+    public ResponseEntity<?> greetings(){
+        Authentication authentication= SecurityContextHolder.getContext().getAuthentication();
+        WeatherResponse weatherResponse = weatherService.getWeather("Mumbai,India");
+        String greeting="";
+        if(weatherResponse != null){
+            greeting = ", Weather feels like " + weatherResponse.getCurrent().getFeelslike();
+        }
+        return new ResponseEntity<>("Hi "+authentication.getName() +greeting, HttpStatus.OK);
+    }
 }
